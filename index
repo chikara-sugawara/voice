@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ボイス依頼資料 ／ 勇者と魔王</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d0a1a;--bg2:#16112a;--bg3:#1e1838;
+  --gold:#e8b84b;--purple:#8b5cf6;--teal:#2ecc9a;
+  --crimson:#c0392b;--rose:#e879a0;--silver:#c8c0d8;
+  --text:#ede8f5;--text2:#9088aa;--border:rgba(139,92,246,0.22);
+}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+  font-size:15px;line-height:1.7;padding-bottom:40px;
+}
+
+/* ===== タイトルヘッダー ===== */
+.page-header{
+  background:linear-gradient(135deg,#1a0e30,#2a1050);
+  border-bottom:2px solid var(--gold);
+  padding:22px 18px 18px;text-align:center;
+  position:sticky;top:0;z-index:50;
+}
+.page-header h1{
+  font-size:18px;color:var(--gold);letter-spacing:2px;margin-bottom:4px;
+}
+.page-header p{font-size:12px;color:var(--text2);}
+
+/* ===== 目次 ===== */
+.toc{
+  padding:14px 16px;background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.toc a{
+  padding:5px 12px;background:var(--bg3);
+  color:var(--silver);border:1px solid var(--border);
+  border-radius:20px;font-size:12px;text-decoration:none;
+  transition:background 0.2s,color 0.2s;
+}
+.toc a:active{background:var(--purple);color:white;}
+
+/* ===== キャラクターカード ===== */
+.char-card{
+  margin:14px 14px 0;
+  border-radius:14px;overflow:hidden;
+  border:1px solid var(--border);
+}
+/* カードのヘッダー（色分け） */
+.card-head{
+  padding:14px 16px 12px;
+  display:flex;align-items:center;gap:12px;
+}
+.card-icon{font-size:34px;flex-shrink:0;}
+.card-title{flex:1;}
+.card-name{font-size:18px;font-weight:bold;margin-bottom:2px;}
+.card-role{font-size:12px;opacity:0.8;letter-spacing:1px;}
+.file-tag{
+  font-size:11px;padding:3px 9px;
+  border-radius:10px;background:rgba(0,0,0,0.25);
+  color:rgba(255,255,255,0.7);font-family:monospace;
+  align-self:flex-start;margin-top:2px;
+}
+
+/* ===== カードボディ ===== */
+.card-body{
+  background:var(--bg2);padding:14px 16px;
+}
+
+/* ===== セクションタイトル ===== */
+.sec-title{
+  font-size:11px;color:var(--gold);letter-spacing:1px;
+  margin-bottom:7px;margin-top:14px;
+  padding-left:8px;border-left:2px solid var(--gold);
+}
+.sec-title:first-child{margin-top:0;}
+
+/* ===== 性格・特徴テキスト ===== */
+.profile-text{
+  font-size:13px;color:var(--silver);line-height:1.8;
+  background:var(--bg3);border-radius:8px;padding:10px 13px;
+}
+
+/* ===== 声質タグ ===== */
+.voice-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.vtag{
+  font-size:12px;padding:4px 11px;border-radius:20px;
+  background:rgba(139,92,246,0.15);color:var(--purple);
+  border:1px solid rgba(139,92,246,0.3);
+}
+
+/* ===== セリフリスト ===== */
+.line-list{list-style:none;}
+.line-item{
+  padding:9px 12px 9px 12px;margin-bottom:7px;
+  background:var(--bg3);border-radius:8px;
+  border-left:3px solid transparent;
+  font-size:13px;color:var(--text);line-height:1.75;
+  position:relative;
+}
+.line-num{
+  display:inline-block;
+  font-size:10px;color:var(--text2);
+  font-family:monospace;margin-right:6px;
+  background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px;
+}
+.note{
+  display:block;font-size:11px;color:var(--text2);
+  margin-top:3px;padding-left:2px;font-style:italic;
+}
+
+/* ===== カラーテーマ ===== */
+.theme-red   .card-head{background:linear-gradient(135deg,#2a0e10,#4a1a1e);}
+.theme-red   .card-head .card-name{color:#f08080;}
+.theme-red   .line-item{border-left-color:#c0392b;}
+
+.theme-blue  .card-head{background:linear-gradient(135deg,#0e1a3a,#1a2a5a);}
+.theme-blue  .card-head .card-name{color:#80a8f0;}
+.theme-blue  .line-item{border-left-color:#5b8cde;}
+
+.theme-green .card-head{background:linear-gradient(135deg,#0a2018,#0e3028);}
+.theme-green .card-head .card-name{color:#70d4a0;}
+.theme-green .line-item{border-left-color:#2ecc9a;}
+
+.theme-gold  .card-head{background:linear-gradient(135deg,#2a1e00,#3a2e00);}
+.theme-gold  .card-head .card-name{color:#e8b84b;}
+.theme-gold  .line-item{border-left-color:#e8b84b;}
+
+.theme-purple.card-head{background:linear-gradient(135deg,#1a0e2a,#2a1a4a);}
+.theme-purple .card-head .card-name{color:#c090ff;}
+.theme-purple .line-item{border-left-color:#8b5cf6;}
+
+.theme-pink  .card-head{background:linear-gradient(135deg,#2a0e1e,#3a1030);}
+.theme-pink  .card-head .card-name{color:#f090c0;}
+.theme-pink  .line-item{border-left-color:#e879a0;}
+
+.theme-gray  .card-head{background:linear-gradient(135deg,#141020,#1e1838);}
+.theme-gray  .card-head .card-name{color:#c0b8d8;}
+.theme-gray  .line-item{border-left-color:#9088aa;}
+
+.theme-dark  .card-head{background:linear-gradient(135deg,#080512,#100820);}
+.theme-dark  .card-head .card-name{color:#d0c0f0;}
+.theme-dark  .line-item{border-left-color:#6040c0;}
+
+/* ===== 特記事項バッジ ===== */
+.special-badge{
+  display:inline-block;font-size:11px;
+  padding:3px 10px;border-radius:10px;margin-bottom:8px;
+  background:rgba(192,57,43,0.2);color:#f08080;
+  border:1px solid rgba(192,57,43,0.4);
+}
+
+/* ===== 区切り ===== */
+.divider{height:1px;background:var(--border);margin:10px 0;}
+
+/* ===== 注意書き ===== */
+.note-box{
+  margin:14px;padding:12px 14px;
+  background:rgba(139,92,246,0.08);
+  border:1px solid rgba(139,92,246,0.25);
+  border-radius:10px;font-size:12px;color:var(--text2);line-height:1.8;
+}
+.note-box strong{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- ===== タイトル ===== -->
+<div class="page-header">
+  <h1>⚔️ ボイス依頼資料</h1>
+  <p>勇者と魔王 ／ キャラクター一覧・セリフ集</p>
+</div>
+
+<!-- ===== 目次 ===== -->
+<div class="toc">
+  <a href="#aren">⚔️ アレン</a>
+  <a href="#serafia">✨ セラフィア</a>
+  <a href="#raios">🔮 ライオス</a>
+  <a href="#grantz">🛡️ グランツ</a>
+  <a href="#erina">🏹 エリナ</a>
+  <a href="#filia">🕯️ フィリア</a>
+  <a href="#edward">👑 エドワード</a>
+  <a href="#valdis">🖤 ヴァルディス</a>
+  <a href="#shadow">🌑 シャドウ</a>
+  <a href="#lux">☀️ ルクス</a>
+  <a href="#noir">🌙 ノワール</a>
+  <a href="#faust">🎩 ファウスト</a>
+  <a href="#nia">🐱 ニア</a>
+</div>
+
+<!-- ===== 注意書き ===== -->
+<div class="note-box">
+  <strong>【収録について】</strong><br>
+  ・ファイル名は各キャラのIDと番号で統一（例: aren_01.mp3）<br>
+  ・（）内の地の文は収録不要です<br>
+  ・……は間を取ってください。——は文末の余韻です<br>
+  ・ニアは「白猫」「ベル」の2形態ありますが同一キャラです
+</div>
+
+<!-- ===================================== -->
+<!-- アレン -->
+<!-- ===================================== -->
+<div class="char-card theme-red" id="aren">
+  <div class="card-head">
+    <div class="card-icon">⚔️</div>
+    <div class="card-title">
+      <div class="card-name">アレン</div>
+      <div class="card-role">勇者 ／ 男性</div>
+      <div class="file-tag">aren_01〜aren_12</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      真っ直ぐで熱血、少し抜けているが仲間思い。感情が表に出やすく、怒りも喜びも隠せない。師匠への尊敬と照れが混じった話し方をする。旅が進むにつれ、自分の出自への戸惑いで言葉数が少なくなる場面も。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">10〜20代 男性</span>
+      <span class="vtag">明るく元気</span>
+      <span class="vtag">芯がある</span>
+      <span class="vtag">時に繊細</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">aren_01</span>……よし。行くぞ！<span class="note">短く力強く。旅立ちの緊張と興奮。</span></li>
+      <li class="line-item"><span class="line-num">aren_02</span>うるさいな！……あれ、あの人——<span class="note">ライオスに言い返した直後、遠くの人物に気づき声が落ちる。</span></li>
+      <li class="line-item"><span class="line-num">aren_03</span>な、なんで来てるんですか！わざわざ——<span class="note">師匠への驚きと嬉しさ。少し敬語が崩れる。</span></li>
+      <li class="line-item"><span class="line-num">aren_04</span>（苦笑いしながら剣を握り直す）……はい。<span class="note">（）内は収録不要。「はい」だけ、素直に短く。</span></li>
+      <li class="line-item"><span class="line-num">aren_05</span>陛下、どうか顔を上げてください。必ず魔王を——<span class="note">王への敬語。真剣で誠実な口調。最後は言葉が詰まる。</span></li>
+      <li class="line-item"><span class="line-num">aren_06</span>……それは、どういう意味で——<span class="note">王の言葉の意図を読めず、戸惑いを隠せない。</span></li>
+      <li class="line-item"><span class="line-num">aren_07</span>（退室しながら）陛下は……何かを知っているような気がした。<span class="note">独白。静かで不安げ。</span></li>
+      <li class="line-item"><span class="line-num">aren_08</span>倒した後……？平和になる、それだけじゃないんですか？<span class="note">純粋な疑問。老人の言葉に少し揺らいでいる。</span></li>
+      <li class="line-item"><span class="line-num">aren_09</span>は？何が言いたい。<span class="note">敵への警戒と苛立ち。短く鋭く。</span></li>
+      <li class="line-item"><span class="line-num">aren_10</span>……俺は魔王なんかと——<span class="note">言いかけて止まる。動揺が大きい。</span></li>
+      <li class="line-item"><span class="line-num">aren_11</span>……何の話だ。<span class="note">冷静を装っているが声が微かに震える。</span></li>
+      <li class="line-item"><span class="line-num">aren_12</span>……（剣を構え、静かに笑う）わかってる。行くぞ。<span class="note">覚悟が決まった静かな声。笑みを含む。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- セラフィア -->
+<!-- ===================================== -->
+<div class="char-card theme-pink" id="serafia">
+  <div class="card-head">
+    <div class="card-icon">✨</div>
+    <div class="card-title">
+      <div class="card-name">セラフィア</div>
+      <div class="card-role">聖女 ／ 女性</div>
+      <div class="file-tag">serafia_01〜serafia_03</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      清楚で穏やか、誰に対しても丁寧な話し方。アレンへの想いは本人も自覚しているが、表に出さないよう努めている。感情が溢れるときは声が震え、普段の落ち着きが崩れる。パーティーの精神的支柱。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">10〜20代 女性</span>
+      <span class="vtag">穏やかで丁寧</span>
+      <span class="vtag">芯が強い</span>
+      <span class="vtag">感情を抑える</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">serafia_01</span>（小声で）アレンさん……絶対に、帰ってきてくださいね。<span class="note">誰にも聞こえないよう抑えた声。想いが滲む。</span></li>
+      <li class="line-item"><span class="line-num">serafia_02</span>（小声で）なんか……この方、少し怖いですね。<span class="note">アレンに耳打ちする感じ。不安を笑いに包む。</span></li>
+      <li class="line-item"><span class="line-num">serafia_03</span>アレン！（思わず名前を呼ぶ）——あなたが誰であっても、あなたはあなたです。忘れないで。<span class="note">感情が抑えられず名前を呼ぶ。後半は落ち着いて、しっかりと。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ライオス -->
+<!-- ===================================== -->
+<div class="char-card theme-blue" id="raios">
+  <div class="card-head">
+    <div class="card-icon">🔮</div>
+    <div class="card-title">
+      <div class="card-name">ライオス</div>
+      <div class="card-role">魔法使い ／ 男性</div>
+      <div class="file-tag">raios_01〜raios_07</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      クールで皮肉屋、口数が少ない。感情を表に出すことをひどく嫌うが、幼馴染のエリナには少しだけ素が出る。「……」が多く、言葉の前後に間を取るのが癖。本当は仲間思いだが、絶対に認めない。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">20代 男性</span>
+      <span class="vtag">低め・クール</span>
+      <span class="vtag">間が多い</span>
+      <span class="vtag">皮肉口調</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">raios_01</span>どうせ頭の中は空っぽだろう。剣だけ持っていけ。<span class="note">アレンへの皮肉。感情なく淡々と。</span></li>
+      <li class="line-item"><span class="line-num">raios_02</span>……なぜそれを。<span class="note">老人への警戒。短く鋭く。</span></li>
+      <li class="line-item"><span class="line-num">raios_03</span>……忘れろ。<span class="note">過去の話をされて照れ隠し。短く切る。</span></li>
+      <li class="line-item"><span class="line-num">raios_04</span>……本が濡れるのが嫌だっただけだ。<span class="note">強がり。照れているが絶対に認めない。</span></li>
+      <li class="line-item"><span class="line-num">raios_05</span>……うるさい。<span class="note">図星を突かれた照れ隠し。ぶっきらぼうに。</span></li>
+      <li class="line-item"><span class="line-num">raios_06</span>……（しばらく沈黙）——どこに行きたい。<span class="note">長い間の後、ぽつりと。本心が少し出る。</span></li>
+      <li class="line-item"><span class="line-num">raios_07</span>……聞いただけだ。うるさい。<span class="note">エリナの反応に焦って誤魔化す。少し早口でもOK。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- グランツ -->
+<!-- ===================================== -->
+<div class="char-card theme-gold" id="grantz">
+  <div class="card-head">
+    <div class="card-icon">🛡️</div>
+    <div class="card-title">
+      <div class="card-name">グランツ</div>
+      <div class="card-role">勇者の師匠 ／ 男性</div>
+      <div class="file-tag">grantz_01〜grantz_03</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      豪快で頼もしい元英雄。アレンを我が子のように思っているが、素直に言えない不器用さがある。表向きはぶっきらぼうだが、言葉の端々に深い愛情が滲む。低くどっしりした声が理想。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">40〜50代 男性</span>
+      <span class="vtag">低くどっしり</span>
+      <span class="vtag">豪快</span>
+      <span class="vtag">不器用な愛情</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">grantz_01</span>遅いぞ。もう日が高い。<span class="note">厳しい口調だが来てくれた。短く。</span></li>
+      <li class="line-item"><span class="line-num">grantz_02</span>黙れ。……剣の握り方、直ってないな。右手の小指、もう少し締めろ。<span class="note">最初は制するように。その後は師匠として丁寧に。</span></li>
+      <li class="line-item"><span class="line-num">grantz_03</span>行ってこい。……必ず帰ってこい。お前が死んだら——俺が悲しむだろうが。<span class="note">前半は短く力強く。後半は絞り出すように、少し声が詰まってもよい。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- エリナ -->
+<!-- ===================================== -->
+<div class="char-card theme-green" id="erina">
+  <div class="card-head">
+    <div class="card-icon">🏹</div>
+    <div class="card-title">
+      <div class="card-name">エリナ</div>
+      <div class="card-role">弓使い ／ 女性</div>
+      <div class="file-tag">erina_01〜erina_07</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      快活でさっぱりした姉御肌。誰にでも気さくに話しかけ、パーティーの空気を明るくする。ライオスへの気持ちは自覚しているが、友人感覚で接しようとするため時々素が出て焦る。笑い声が似合う。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">10〜20代 女性</span>
+      <span class="vtag">元気・明るい</span>
+      <span class="vtag">姉御肌</span>
+      <span class="vtag">時々うろたえる</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">erina_01</span>いつもそれだけ。もうちょっとかっこいい台詞はないの、アレン。<span class="note">明るくからかう。仲の良さが出るように。</span></li>
+      <li class="line-item"><span class="line-num">erina_02</span>ええ、まあ……あなたは？<span class="note">老人への普通の返答。警戒よりも好奇心。</span></li>
+      <li class="line-item"><span class="line-num">erina_03</span>ねえ、覚えてる？昔あんた、魔法の練習中に池に落ちてさ。<span class="note">楽しそうに昔話を持ち出す。</span></li>
+      <li class="line-item"><span class="line-num">erina_04</span>私が笑ったら、すっごい怖い顔したよね。でも一緒に拾い集めてくれたじゃん、落とした本。<span class="note">くすくす笑いながら。</span></li>
+      <li class="line-item"><span class="line-num">erina_05</span>ふふ。昔からそういう人だよね、あんたって。<span class="note">温かく笑いながら。</span></li>
+      <li class="line-item"><span class="line-num">erina_06</span>ねえ——終わったら、また二人でどこか行こうよ。昔みたいに。<span class="note">少し真剣になる。「——」の後、少し間を取って。</span></li>
+      <li class="line-item"><span class="line-num">erina_07</span>え！？い、行ってくれるの！？<span class="note">驚きと嬉しさで声が裏返るくらいでOK。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- フィリア -->
+<!-- ===================================== -->
+<div class="char-card theme-purple" id="filia">
+  <div class="card-head">
+    <div class="card-icon">🕯️</div>
+    <div class="card-title">
+      <div class="card-name">フィリア</div>
+      <div class="card-role">王宮侍女 ／ 女性</div>
+      <div class="file-tag">filia_01〜filia_06</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      控えめで丁寧、目立たないが鋭く観察眼がある。王の秘密を知りながら、それでも仕え続ける忠誠心と強さを持つ。心の声（独白）のシーンでは普段より率直で感情的になる。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">20〜30代 女性</span>
+      <span class="vtag">落ち着いた丁寧語</span>
+      <span class="vtag">内に秘めた強さ</span>
+      <span class="vtag">独白は率直</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">filia_01</span>（控えながら、心の中で）陛下……また夢を見たのですか。いつも笑っている、あの穏やかな声の夢を。<span class="note">心の声。独り言のように静かに、でも心配が滲む。</span></li>
+      <li class="line-item"><span class="line-num">filia_02</span>……また来てしまいました。（古い肖像画の前に立つ）<span class="note">深夜の独白。罪悪感と執着が混じる。</span></li>
+      <li class="line-item"><span class="line-num">filia_03</span>陛下は今夜も眠れていない。あの方の名を夢でうなされていた——<span class="note">独白。続きを言おうとして止まる。</span></li>
+      <li class="line-item"><span class="line-num">filia_04</span>！……陛下。申し訳ございません。<span class="note">突然の登場に驚き（！の後に間）、すぐに平静を取り戻す。</span></li>
+      <li class="line-item"><span class="line-num">filia_05</span>（静かに）……いいえ。ただ——陛下が苦しんでおられる理由が、少しわかった気がして。<span class="note">穏やかに、でも確信を持って。</span></li>
+      <li class="line-item"><span class="line-num">filia_06</span>はい。どのような真実があっても、私は陛下のそばに。<span class="note">揺るぎない覚悟。真っ直ぐに。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- エドワード -->
+<!-- ===================================== -->
+<div class="char-card theme-gold" id="edward">
+  <div class="card-head">
+    <div class="card-icon">👑</div>
+    <div class="card-title">
+      <div class="card-name">エドワード三世</div>
+      <div class="card-role">王様 ／ 男性</div>
+      <div class="file-tag">edward_01〜edward_06</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      温厚で誠実な名君だが、深い秘密と罪悪感を抱えている。重厚で落ち着いた話し方だが、感情が漏れる瞬間がある。民を愛しながらも、自分が正しい選択をしているのか迷い続けている。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">40〜50代 男性</span>
+      <span class="vtag">重厚・貫禄</span>
+      <span class="vtag">疲れた温かさ</span>
+      <span class="vtag">罪悪感を内包</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">edward_01</span>……来たか。勇者よ、頼む。この戦いを——終わらせてくれ。<span class="note">疲弊した王が絞り出す言葉。「——」で溜め。</span></li>
+      <li class="line-item"><span class="line-num">edward_02</span>魔王を倒せば……本当に、平和が来ると思うか？<span class="note">自問するように。答えを求めているわけではない。</span></li>
+      <li class="line-item"><span class="line-num">edward_03</span>いや、忘れろ。……頼む。<span class="note">自分の言葉を打ち消す。「頼む」は静かに、重く。</span></li>
+      <li class="line-item"><span class="line-num">edward_04</span>（突然現れ）……フィリア。こんな時間に、何をしている。<span class="note">咎めるようで、どこか疲れた声。</span></li>
+      <li class="line-item"><span class="line-num">edward_05</span>……この肖像画が、気になるか。<span class="note">静かに。感情を表に出さないようにしている。</span></li>
+      <li class="line-item"><span class="line-num">edward_06</span>……知った上で、仕えるつもりか。<span class="note">試すように。でも答えを恐れている。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ヴァルディス -->
+<!-- ===================================== -->
+<div class="char-card theme-dark" id="valdis">
+  <div class="card-head">
+    <div class="card-icon">🖤</div>
+    <div class="card-title">
+      <div class="card-name">ヴァルディス</div>
+      <div class="card-role">魔王 ／ 男性</div>
+      <div class="file-tag">valdis_01〜valdis_08</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      冷静で知性的、感情を表に出さない。孤独を知っており、人間との共存を夢見ているが誰にも言えない。言葉は少なく、一言一言に重みがある。シャドウに対してだけ、ほんの少し素の一面が出る。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">20〜30代 男性</span>
+      <span class="vtag">低く静か</span>
+      <span class="vtag">重厚な知性</span>
+      <span class="vtag">孤独な芯</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">valdis_01</span>そうか。<span class="note">報告を受けて一言。感情を読ませない。</span></li>
+      <li class="line-item"><span class="line-num">valdis_02</span>……いや、いい。迎え入れろ。<span class="note">予想外の命令。静かで決然と。</span></li>
+      <li class="line-item"><span class="line-num">valdis_03</span>私が話す。あの勇者には——私と同じ匂いがする。血の、匂いが。<span class="note">「——」で間を取る。最後の「血の、匂いが」は低く静かに。</span></li>
+      <li class="line-item"><span class="line-num">valdis_04</span>お前だけが心配する。……相変わらずだな。<span class="note">シャドウへ。珍しく少し穏やかに。</span></li>
+      <li class="line-item"><span class="line-num">valdis_05</span>……お前、私に似ていると思わないか。<span class="note">静かに、試すように。</span></li>
+      <li class="line-item"><span class="line-num">valdis_06</span>その目だ。怒りと、どうしようもない優しさが、同じ形をしている。<span class="note">詩的に、静かに。</span></li>
+      <li class="line-item"><span class="line-num">valdis_07</span>昔、ある女神が人間界に降りたことがある。とても不器用で、泣き虫で——人間を愛しすぎた神だ。<span class="note">淡々と語りかける。遠い記憶を語るように。</span></li>
+      <li class="line-item"><span class="line-num">valdis_08</span>私の話であり——お前の話だ。（静かに剣を抜く）剣で答えろ。それが、お前の返事だ。<span class="note">前半は静かに、後半は低く力強く。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- シャドウ -->
+<!-- ===================================== -->
+<div class="char-card theme-gray" id="shadow">
+  <div class="card-head">
+    <div class="card-icon">🌑</div>
+    <div class="card-title">
+      <div class="card-name">シャドウ</div>
+      <div class="card-role">魔王の執事 ／ 男性</div>
+      <div class="file-tag">shadow_01〜shadow_08</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      飄々として謎めいている。常に主の二歩先を考えており、感情を表に出さない。ヴァルディスへの忠誠は絶対的だが、表現が抑制的で言葉数が少ない。ノワールには敬語で穏やかに接する。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">性別不問・中性的</span>
+      <span class="vtag">静かで飄々</span>
+      <span class="vtag">感情が読めない</span>
+      <span class="vtag">忠誠心が滲む</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">shadow_01</span>……報告を。勇者パーティーは北の関所を突破しました。あと三日で、ここに到達するかと。<span class="note">感情なく淡々と。報告の形式に徹する。</span></li>
+      <li class="line-item"><span class="line-num">shadow_02</span>迎撃の準備を整えております。御命令を。<span class="note">続けて淡々と。</span></li>
+      <li class="line-item"><span class="line-num">shadow_03</span>……は？<span class="note">予想外の命令に珍しく動揺。短く、素直な反応。</span></li>
+      <li class="line-item"><span class="line-num">shadow_04</span>（静かに一礼）……御意。どうか、御身をお守りください。<span class="note">静かに、でも最後の一言に深い心配が滲む。</span></li>
+      <li class="line-item"><span class="line-num">shadow_05</span>ノワール様。このような時刻に——<span class="note">驚きより心配。丁寧に。</span></li>
+      <li class="line-item"><span class="line-num">shadow_06</span>……それだけ、意地があるということでしょう。<span class="note">穏やかに、やんわりとかばう。</span></li>
+      <li class="line-item"><span class="line-num">shadow_07</span>……あまり。このところ、夜明けまで窓の外を見ておられます。<span class="note">心配しているが感情を出さず、淡々と事実を告げる。</span></li>
+      <li class="line-item"><span class="line-num">shadow_08</span>御心配なく。私がおります。<span class="note">静かな誓い。短く、力強く。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ルクス -->
+<!-- ===================================== -->
+<div class="char-card theme-gold" id="lux">
+  <div class="card-head">
+    <div class="card-icon">☀️</div>
+    <div class="card-title">
+      <div class="card-name">ルクス（＆老賢者ゼフィル）</div>
+      <div class="card-role">人類神 ／ 男性</div>
+      <div class="file-tag">lux_01〜lux_05 ／ zephir_01〜zephir_05</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <span class="special-badge">⚠️ 二役：同一人物の変装あり</span>
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      常に微笑んでいる不気味な神。穏やかで親切そうに見えるが、その言葉の奥に恐ろしい本質がある。老賢者ゼフィルの姿では「老いぼれ口調」を使うが、笑い方・言葉のリズムはルクスと同じ。同一人物だと気づかせる「笑い方の癖」が重要。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">性別不問</span>
+      <span class="vtag">穏やかで不気味</span>
+      <span class="vtag">常に笑っている</span>
+      <span class="vtag">ゼフィル時は老人口調</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ ルクス（本来の姿）</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">lux_01</span>やあ、ノワール。久しぶりだね。<span class="note">いつも通り穏やかで、それが怖い。</span></li>
+      <li class="line-item"><span class="line-num">lux_02</span>ふふ。相変わらず勘がいい。<span class="note">笑いを含んで。感心している風で全く悪びれない。</span></li>
+      <li class="line-item"><span class="line-num">lux_03</span>……気づいてたんだ。さすがだね。<span class="note">少しだけ驚いて、でもすぐに穏やかに。</span></li>
+      <li class="line-item"><span class="line-num">lux_04</span>世界に、少し刺激が必要だっただけだよ。平和は——退屈だからね。<span class="note">笑顔で言う恐怖。「——」で間を取り、最後はさらりと。</span></li>
+      <li class="line-item"><span class="line-num">lux_05</span>そう言わないで。君も神なら、わかるはずだよ——この世界の美しさが、争いの中にこそあることを。<span class="note">優しく諭すような口調が一番怖い。</span></li>
+    </ul>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ ゼフィル（変装姿）</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">zephir_01</span>おや。若い旅人たちよ、疲れた顔をしておるな。<span class="note">老人口調。でも笑い方は同じ。</span></li>
+      <li class="line-item"><span class="line-num">zephir_02</span>わしはゼフィルと申す。長く旅をしておるただの老いぼれよ。……して、魔王城へ向かうのかね？<span class="note">親切な老人。でも最後の問いかけに違和感が滲む。</span></li>
+      <li class="line-item"><span class="line-num">zephir_03</span>ふふ。旅人の目をしておる。それだけよ。——魔王を倒した後のことは、考えておるかね？<span class="note">「ふふ」の笑い方はルクスと同じにする。</span></li>
+      <li class="line-item"><span class="line-num">zephir_04</span>そうだといいのう。……人も、魔族も、すべては神の御心のままよ。<span class="note">何気なく言うが重い言葉。老人らしく穏やかに。</span></li>
+      <li class="line-item"><span class="line-num">zephir_05</span>ははは。老人の繰り言よ。精々励むがいい——勇者よ。<span class="note">笑い飛ばすが、「勇者よ」の一言に含みがある。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ノワール -->
+<!-- ===================================== -->
+<div class="char-card theme-purple" id="noir">
+  <div class="card-head">
+    <div class="card-icon">🌙</div>
+    <div class="card-title">
+      <div class="card-name">ノワール</div>
+      <div class="card-role">魔族神 ／ 女性</div>
+      <div class="file-tag">noir_01〜noir_08</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      粗暴に見えて魔族思いの母性型。感情を隠さず直球で話すが、大切な相手への言葉は柔らかくなる。泣き虫で、怒りの裏に悲しみがある。ルクスへは本気の怒りと恐怖が混じる。シャドウへは信頼を込めた柔らかさ。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">女性（年齢感は出さない）</span>
+      <span class="vtag">感情的・直球</span>
+      <span class="vtag">母性的な優しさ</span>
+      <span class="vtag">怒りの裏に涙</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">noir_01</span>……久しぶりだね、シャドウ。<span class="note">柔らかく。懐かしむように。</span></li>
+      <li class="line-item"><span class="line-num">noir_02</span>あの子の顔を見たくて。でも……また追い払われた。私が来ると、いつも怒るんだから。<span class="note">寂しさと苦笑い。「怒るんだから」は少し呆れて。</span></li>
+      <li class="line-item"><span class="line-num">noir_03</span>あなたはいつもそうやってかばう。……ねえ、あの子、ちゃんと眠れてる？<span class="note">後半に本音が出る。心配が前面に。</span></li>
+      <li class="line-item"><span class="line-num">noir_04</span>そう……（ため息）。あの戦争が始まった頃から、ずっとそうなのよね。<span class="note">悲しそうに。遠い目で。</span></li>
+      <li class="line-item"><span class="line-num">noir_05</span>笑うな。……あんたが裏で何をしているか、だいたいわかってる。<span class="note">最初は強く制して、後半は冷静に。</span></li>
+      <li class="line-item"><span class="line-num">noir_06</span>この前、旅の道中で若者たちに会ったでしょ。……あの笑い方、どこで見ても同じだから、すぐわかる。<span class="note">じっとりと。証拠を突きつける。</span></li>
+      <li class="line-item"><span class="line-num">noir_07</span>何が目的なの。人間も魔族もあんたの掌の上で——<span class="note">怒りが込み上げて言葉が詰まる。</span></li>
+      <li class="line-item"><span class="line-num">noir_08</span>……最低。<span class="note">怒りを通り越して疲れた一言。静かに。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ファウスト -->
+<!-- ===================================== -->
+<div class="char-card theme-blue" id="faust">
+  <div class="card-head">
+    <div class="card-icon">🎩</div>
+    <div class="card-title">
+      <div class="card-name">ファウスト</div>
+      <div class="card-role">貴族 ／ 男性</div>
+      <div class="file-tag">faust_01〜faust_04</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      高慢で威厳があるが、飼い猫（ニア）に対してだけ驚くほど素直になる。猫バカぶりは本人は自覚していない。普段の口調は貴族らしく重々しいが、猫のことになると少し緊張が解ける。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">40代 男性</span>
+      <span class="vtag">重々しい貴族口調</span>
+      <span class="vtag">猫相手は素が出る</span>
+      <span class="vtag">威厳と愛情</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ セリフ一覧</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">faust_01</span>おい……また塀の上から入ってきたのか。怪我はないか。<span class="note">叱っているようで心配している。「怪我はないか」は本音。</span></li>
+      <li class="line-item"><span class="line-num">faust_02</span>全く、飼い主の言うことを聞かん猫だ。……まあいい。今夜は冷えるからな。中に入れ。<span class="note">愚痴りながら優しくする。溺愛が滲む。</span></li>
+      <li class="line-item"><span class="line-num">faust_03</span>……気のせいか。しかし、お前はいつも不思議な猫だな。<span class="note">独り言。不思議そうに、でも深追いしない。</span></li>
+      <li class="line-item"><span class="line-num">faust_04</span>まあいい。今夜は特別に魚料理だぞ。喜べ。<span class="note">ドヤ顔が見えるような口調。猫を甘やかしている。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===================================== -->
+<!-- ニア（白猫 ／ ベル） -->
+<!-- ===================================== -->
+<div class="char-card theme-pink" id="nia">
+  <div class="card-head">
+    <div class="card-icon">🐱</div>
+    <div class="card-title">
+      <div class="card-name">ニア（白猫 ／ ベル）</div>
+      <div class="card-role">貴族の飼い猫・魔族少年 ／ 女性</div>
+      <div class="file-tag">white_cat_01 ／ bel_01〜bel_03</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <span class="special-badge">⚠️ 三役：猫姿・少年姿（ベル）・本来の姿</span>
+    <div class="sec-title">🎭 性格・キャラクター像</div>
+    <div class="profile-text">
+      本来は魔族の女の子だが、貴族の家に猫として潜んでいる。ライオスへの恋心を隠すために強がっているが、独り言では素直になる。猫の姿では「ニャ」のみ。少年ベルの姿では少年っぽいぶっきらぼうな口調。声は猫・ベル・本来の姿で変える必要はなく、同一の声質でOK。
+    </div>
+    <div class="voice-tags">
+      <span class="vtag">女性（少年っぽさも可）</span>
+      <span class="vtag">素直になれない強がり</span>
+      <span class="vtag">独り言は本音</span>
+      <span class="vtag">猫時は「ニャ」のみ</span>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ 白猫の姿（猫語）</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">white_cat_01</span>……ニャ。（尻尾をゆっくり振る）<span class="note">短くぽつり。感情はなるべく出さない。</span></li>
+    </ul>
+    <div class="divider"></div>
+    <div class="sec-title">🎙️ ベルの姿（独り言）</div>
+    <ul class="line-list">
+      <li class="line-item"><span class="line-num">bel_01</span>……また来てしまった。<span class="note">独り言。自分に呆れながら。</span></li>
+      <li class="line-item"><span class="line-num">bel_02</span>別に……ただ通りかかっただけ。あの人のことなんて、何とも思ってない。<span class="note">強がり全開。言い訳。でも顔が赤くなっているような口調。</span></li>
+      <li class="line-item"><span class="line-num">bel_03</span>（立ち上がり、星を見上げる）……もう行かなきゃ。<span class="note">名残惜しさを押し殺して。静かに。</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== フッター ===== -->
+<div class="note-box" style="margin-top:20px;">
+  <strong>【ファイル名まとめ】</strong><br>
+  aren_01〜12 ／ serafia_01〜03 ／ raios_01〜07<br>
+  grantz_01〜03 ／ erina_01〜07 ／ filia_01〜06<br>
+  edward_01〜06 ／ valdis_01〜08 ／ shadow_01〜08<br>
+  lux_01〜05 ／ zephir_01〜05 ／ noir_01〜08<br>
+  faust_01〜04 ／ white_cat_01 ／ bel_01〜03<br>
+  <br>
+  <strong>合計：約80ファイル（ナレーションは含まず）</strong>
+</div>
+
+</body>
+</html>
